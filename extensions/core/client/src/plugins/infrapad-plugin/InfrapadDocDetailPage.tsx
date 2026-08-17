@@ -10,7 +10,6 @@ import {
   Card,
   CardBody,
   CardHeader,
-  CardTitle,
   Content,
   DescriptionList,
   DescriptionListDescription,
@@ -95,8 +94,7 @@ function AlertsMatcherBlockContent({
   content: Record<string, unknown>;
 }) {
   const matchers = content.LabelsMatchers as
-    | Array<Record<string, string[]>>
-    | undefined;
+    Array<Record<string, string[]>> | undefined;
   const since = content.Since as string | undefined;
   const until = content.Until as string | undefined;
   // "0001-01-01T00:00:00Z" is the Go zero time — treat as "ongoing"
@@ -104,6 +102,30 @@ function AlertsMatcherBlockContent({
 
   return (
     <DescriptionList isHorizontal isCompact>
+      {matchers && matchers.length > 0 && (
+        <DescriptionListGroup>
+          <DescriptionListTerm>Matchers</DescriptionListTerm>
+          <DescriptionListDescription>
+            <div className="infrapad-alert-matchers">
+              {matchers.map((m, i) => {
+                const parts = Object.entries(m)
+                  .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(",") : v}`)
+                  .join(", ");
+                return (
+                  <Label
+                    key={i}
+                    color="blue"
+                    isCompact
+                    className="pf-v6-u-mr-xs pf-v6-u-mb-xs"
+                  >
+                    {parts}
+                  </Label>
+                );
+              })}
+            </div>
+          </DescriptionListDescription>
+        </DescriptionListGroup>
+      )}
       <DescriptionListGroup>
         <DescriptionListTerm>Since</DescriptionListTerm>
         <DescriptionListDescription>
@@ -122,25 +144,6 @@ function AlertsMatcherBlockContent({
           )}
         </DescriptionListDescription>
       </DescriptionListGroup>
-      {matchers && matchers.length > 0 && (
-        <DescriptionListGroup>
-          <DescriptionListTerm>Matchers</DescriptionListTerm>
-          <DescriptionListDescription>
-            <div className="infrapad-alert-matchers">
-              {matchers.map((m, i) => {
-                const parts = Object.entries(m)
-                  .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(",") : v}`)
-                  .join(", ");
-                return (
-                  <Label key={i} color="blue" isCompact className="pf-v6-u-mr-xs pf-v6-u-mb-xs">
-                    {parts}
-                  </Label>
-                );
-              })}
-            </div>
-          </DescriptionListDescription>
-        </DescriptionListGroup>
-      )}
     </DescriptionList>
   );
 }
@@ -162,7 +165,9 @@ function BlockCard({ block }: { block: InfrapadBlock }) {
   const renderContent = () => {
     switch (block.type) {
       case "markdown":
-        return <MarkdownBlockContent text={(block.content.text as string) ?? ""} />;
+        return (
+          <MarkdownBlockContent text={(block.content.text as string) ?? ""} />
+        );
       case "alerts_matcher":
         return <AlertsMatcherBlockContent content={block.content} />;
       default:
@@ -173,30 +178,26 @@ function BlockCard({ block }: { block: InfrapadBlock }) {
   return (
     <Card isCompact className="infrapad-block-card">
       <CardHeader
+        className="infrapad-block-header"
         actions={{
           actions: (
-            <>
-              <Label color={statusColor(block.status ?? "")} isCompact>
-                {block.status ?? "—"}
-              </Label>
-            </>
+            <span className="infrapad-block-meta">
+              rev {block.revisionNumber}
+              {block.createdAt && <> · {formatDate(block.createdAt)}</>}
+              {block.authorId && <> · {block.authorId}</>}
+            </span>
           ),
           hasNoOffset: true,
         }}
       >
-        <CardTitle>
-          <span className="infrapad-block-title">
-            <Label color="purple" isCompact className="pf-v6-u-mr-sm">
-              {blockTypeLabel(block.type)}
-            </Label>
-            Block #{block.blockNumber}
-          </span>
-          <span className="infrapad-block-meta">
-            rev {block.revisionNumber}
-            {block.createdAt && <> · {formatDate(block.createdAt)}</>}
-            {block.authorId && <> · {block.authorId}</>}
-          </span>
-        </CardTitle>
+        <div className="infrapad-block-header-left">
+          <Label color="purple" isCompact>
+            {blockTypeLabel(block.type)}
+          </Label>
+          <Label color={statusColor(block.status ?? "")} isCompact>
+            {block.status ?? "—"}
+          </Label>
+        </div>
       </CardHeader>
       <CardBody>{renderContent()}</CardBody>
     </Card>
@@ -219,9 +220,7 @@ export default function InfrapadDocDetailPage() {
       const resp = await getDoc(docId);
       setDoc(resp.doc);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to fetch document",
-      );
+      setError(err instanceof Error ? err.message : "Failed to fetch document");
     } finally {
       setLoading(false);
     }
@@ -242,10 +241,7 @@ export default function InfrapadDocDetailPage() {
   if (error || !doc) {
     return (
       <PageSection>
-        <EmptyState
-          titleText={error ?? "Document not found"}
-          headingLevel="h1"
-        >
+        <EmptyState titleText={error ?? "Document not found"} headingLevel="h1">
           <EmptyStateBody>
             The requested document could not be loaded.
           </EmptyStateBody>
