@@ -64,3 +64,18 @@ export interface ListDocsResponse {
 export function listDocs(): Promise<ListDocsResponse> {
   return infrapadFetch("/v1/docs");
 }
+
+// ---- Block history ----
+
+export interface ListBlockHistoryResponse {
+  blocks: InfrapadBlock[];
+}
+
+export function listBlockHistory(
+  docId: string,
+  blockNumber: number,
+): Promise<ListBlockHistoryResponse> {
+  return infrapadFetch(
+    `/v1/docs/${encodeURIComponent(docId)}/blocks/${blockNumber}/history`,
+  );
+}

@@ -29,7 +29,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import type { InfrapadBlock, InfrapadDoc } from "./api";
-import { getDoc } from "./api";
+import { getDoc, listBlockHistory } from "./api";
 
 // ---- Helpers ----
 
@@ -161,19 +161,109 @@ function GenericBlockContent({
   );
 }
 
-function BlockCard({ block }: { block: InfrapadBlock }) {
-  const renderContent = () => {
-    switch (block.type) {
-      case "markdown":
-        return (
-          <MarkdownBlockContent text={(block.content.text as string) ?? ""} />
-        );
-      case "alerts_matcher":
-        return <AlertsMatcherBlockContent content={block.content} />;
-      default:
-        return <GenericBlockContent content={block.content} />;
-    }
-  };
+/** Render a single block's content based on its type. */
+function renderBlockContent(block: InfrapadBlock) {
+  switch (block.type) {
+    case "markdown":
+      return (
+        <MarkdownBlockContent text={(block.content.text as string) ?? ""} />
+      );
+    case "alerts_matcher":
+      return <AlertsMatcherBlockContent content={block.content} />;
+    default:
+      return <GenericBlockContent content={block.content} />;
+  }
+}
+
+/** Expandable revisions panel shown inside a block card. */
+function BlockRevisionsPanel({
+  docId,
+  blockNumber,
+  currentRevision,
+}: {
+  docId: string;
+  blockNumber: number;
+  currentRevision: number;
+}) {
+  const [revisions, setRevisions] = useState<InfrapadBlock[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    listBlockHistory(docId, blockNumber)
+      .then((resp) => {
+        if (!cancelled) {
+          // API returns oldest-first; reverse so newest is on top.
+          // Exclude the current revision — we're already showing it.
+          const past = resp.blocks
+            .filter((b) => b.revisionNumber !== currentRevision)
+            .sort((a, b) => b.revisionNumber - a.revisionNumber);
+          setRevisions(past);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled)
+          setError(
+            err instanceof Error ? err.message : "Failed to load history",
+          );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [docId, blockNumber, currentRevision]);
+
+  if (loading) {
+    return (
+      <div className="infrapad-revisions-loading">
+        <Spinner size="md" /> Loading revisions…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="danger" title={error} isInline isPlain />
+    );
+  }
+
+  if (!revisions || revisions.length === 0) {
+    return (
+      <Content component="small" className="pf-v6-u-color-200">
+        No previous revisions.
+      </Content>
+    );
+  }
+
+  return (
+    <div className="infrapad-revisions-list">
+      {revisions.map((rev) => (
+        <div key={rev.revisionNumber} className="infrapad-revision-entry">
+          <div className="infrapad-revision-header">
+            <Label color="grey" isCompact>
+              rev {rev.revisionNumber}
+            </Label>
+            <span className="infrapad-block-meta">
+              {rev.createdAt && formatDate(rev.createdAt)}
+              {rev.authorId && <> · {rev.authorId}</>}
+            </span>
+          </div>
+          <div className="infrapad-revision-content">
+            {renderBlockContent(rev)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function BlockCard({ block, docId }: { block: InfrapadBlock; docId: string }) {
+  const [showRevisions, setShowRevisions] = useState(false);
 
   return (
     <Card isCompact className="infrapad-block-card">
@@ -182,7 +272,16 @@ function BlockCard({ block }: { block: InfrapadBlock }) {
         actions={{
           actions: (
             <span className="infrapad-block-meta">
-              rev {block.revisionNumber}
+              <Button
+                variant="link"
+                isInline
+                size="sm"
+                className="infrapad-rev-toggle"
+                onClick={() => setShowRevisions((prev) => !prev)}
+              >
+                rev {block.revisionNumber}
+                {showRevisions ? " ▾" : " ▸"}
+              </Button>
               {block.createdAt && <> · {formatDate(block.createdAt)}</>}
               {block.authorId && <> · {block.authorId}</>}
             </span>
@@ -201,7 +300,19 @@ function BlockCard({ block }: { block: InfrapadBlock }) {
           </Label>
         </div>
       </CardHeader>
-      <CardBody>{renderContent()}</CardBody>
+      <CardBody>{renderBlockContent(block)}</CardBody>
+      {showRevisions && (
+        <CardBody className="infrapad-revisions-panel">
+          <Title headingLevel="h4" size="md" className="pf-v6-u-mb-sm">
+            Revision History
+          </Title>
+          <BlockRevisionsPanel
+            docId={docId}
+            blockNumber={block.blockNumber}
+            currentRevision={block.revisionNumber}
+          />
+        </CardBody>
+      )}
     </Card>
   );
 }
@@ -317,7 +428,7 @@ export default function InfrapadDocDetailPage() {
           </EmptyState>
         ) : (
           blocks.map((block) => (
-            <BlockCard key={block.blockNumber} block={block} />
+            <BlockCard key={block.blockNumber} block={block} docId={docId!} />
           ))
         )}
       </div>

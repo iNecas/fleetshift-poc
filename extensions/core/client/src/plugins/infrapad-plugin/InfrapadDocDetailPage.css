@@ -130,6 +130,49 @@
     gap: var(--pf-t--global--spacer--xs);
 }
 
+/* Revision toggle button — inherit the subtle meta styling */
+.infrapad-rev-toggle.pf-v6-c-button {
+    font-size: var(--pf-t--global--font--size--sm);
+    color: var(--pf-t--global--text--color--link--default);
+    padding: 0;
+}
+
+/* Revisions panel (second CardBody) */
+.infrapad-revisions-panel.pf-v6-c-card__body {
+    border-top: 1px solid var(--pf-t--global--border--color--default);
+    background-color: var(--pf-t--global--background--color--secondary--default);
+}
+
+.infrapad-revisions-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--pf-t--global--spacer--sm);
+    color: var(--pf-t--global--text--color--subtle);
+    font-size: var(--pf-t--global--font--size--sm);
+}
+
+.infrapad-revisions-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pf-t--global--spacer--md);
+}
+
+.infrapad-revision-entry {
+    border-left: 2px solid var(--pf-t--global--border--color--default);
+    padding-left: var(--pf-t--global--spacer--md);
+}
+
+.infrapad-revision-header {
+    display: flex;
+    align-items: center;
+    gap: var(--pf-t--global--spacer--sm);
+    margin-bottom: var(--pf-t--global--spacer--xs);
+}
+
+.infrapad-revision-content {
+    font-size: var(--pf-t--global--font--size--sm);
+}
+
 /* Generic JSON fallback */
 .infrapad-json-content {
     font-family: var(--pf-t--global--font--family--mono);
