@@ -1,4 +1,17 @@
-import { Content, PageSection, Title } from "@patternfly/react-core";
+import {
+  Alert,
+  Bullseye,
+  Button,
+  Content,
+  EmptyState,
+  EmptyStateBody,
+  Label,
+  PageSection,
+  Spinner,
+  Title,
+  Tooltip,
+} from "@patternfly/react-core";
+import { SyncAltIcon } from "@patternfly/react-icons";
 import {
   DataView,
   DataViewState,
@@ -9,57 +22,14 @@ import {
   type DataViewTr,
 } from "@patternfly/react-data-view/dist/dynamic/DataViewTable";
 import { DataViewToolbar } from "@patternfly/react-data-view/dist/dynamic/DataViewToolbar";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-interface InfrapadDoc {
-  id: string;
-  title: string;
-  status: string;
-  owner: string;
-  updatedAt: string;
-}
+import { type InfrapadDoc, listDocs } from "./api";
 
-const MOCK_DOCS: InfrapadDoc[] = [
-  {
-    id: "doc-001",
-    title: "Cluster Networking Overview",
-    status: "Published",
-    owner: "alice",
-    updatedAt: "2026-08-10T14:30:00Z",
-  },
-  {
-    id: "doc-002",
-    title: "Storage Configuration Guide",
-    status: "Draft",
-    owner: "bob",
-    updatedAt: "2026-08-12T09:15:00Z",
-  },
-  {
-    id: "doc-003",
-    title: "Monitoring Stack Setup",
-    status: "Published",
-    owner: "carol",
-    updatedAt: "2026-08-05T11:00:00Z",
-  },
-  {
-    id: "doc-004",
-    title: "Security Hardening Checklist",
-    status: "In Review",
-    owner: "dave",
-    updatedAt: "2026-08-15T16:45:00Z",
-  },
-  {
-    id: "doc-005",
-    title: "Disaster Recovery Runbook",
-    status: "Draft",
-    owner: "eve",
-    updatedAt: "2026-08-14T08:20:00Z",
-  },
-];
+const columns: DataViewTh[] = ["Title", "Status", "Namespace", "Created"];
 
-const columns: DataViewTh[] = ["Title", "Status", "Owner", "Last Updated"];
-
-function formatDate(iso: string): string {
+function formatDate(iso?: string): string {
+  if (!iso) return "—";
   return new Date(iso).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
@@ -67,17 +37,63 @@ function formatDate(iso: string): string {
   });
 }
 
+function statusColor(
+  status: string,
+): "blue" | "green" | "grey" | "orange" | "red" {
+  switch (status) {
+    case "active":
+      return "green";
+    case "archived":
+      return "grey";
+    default:
+      return "blue";
+  }
+}
+
 const InfrapadDocsPage = () => {
+  const [docs, setDocs] = useState<InfrapadDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchDocs = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const resp = await listDocs();
+      setDocs(resp.docs ?? []);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch documents",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDocs();
+  }, [fetchDocs]);
+
   const rows: DataViewTr[] = useMemo(
     () =>
-      MOCK_DOCS.map((doc) => [
+      docs.map((doc) => [
         doc.title,
-        doc.status,
-        doc.owner,
-        formatDate(doc.updatedAt),
+        <Label key="status" color={statusColor(doc.status)} isCompact>
+          {doc.status}
+        </Label>,
+        doc.namespace || "—",
+        formatDate(doc.createdAt),
       ]),
-    [],
+    [docs],
   );
+
+  if (loading) {
+    return (
+      <Bullseye>
+        <Spinner />
+      </Bullseye>
+    );
+  }
 
   return (
     <PageSection>
@@ -87,14 +103,54 @@ const InfrapadDocsPage = () => {
       <Content component="p" className="pf-v6-u-mb-lg">
         Infrastructure documentation managed by Infrapad.
       </Content>
-      <DataView activeState={rows.length === 0 ? DataViewState.empty : undefined}>
-        <DataViewToolbar />
-        <DataViewTable
-          aria-label="Infrapad documents"
-          columns={columns}
-          rows={rows}
+
+      {error && (
+        <Alert
+          variant="warning"
+          title={error}
+          isInline
+          className="pf-v6-u-mb-md"
+          actionClose={
+            <Button variant="plain" onClick={fetchDocs}>
+              Retry
+            </Button>
+          }
         />
-      </DataView>
+      )}
+
+      {!error && docs.length === 0 ? (
+        <EmptyState titleText="No documents" headingLevel="h2">
+          <EmptyStateBody>
+            No infrastructure documents found. Create one via the Infrapad CLI.
+          </EmptyStateBody>
+          <Button variant="primary" onClick={fetchDocs}>
+            Refresh
+          </Button>
+        </EmptyState>
+      ) : (
+        <DataView
+          activeState={rows.length === 0 ? DataViewState.empty : undefined}
+        >
+          <DataViewToolbar
+            actions={
+              <Tooltip content="Refresh documents">
+                <Button
+                  variant="plain"
+                  aria-label="Refresh documents"
+                  onClick={fetchDocs}
+                >
+                  <SyncAltIcon />
+                </Button>
+              </Tooltip>
+            }
+          />
+          <DataViewTable
+            aria-label="Infrapad documents"
+            columns={columns}
+            rows={rows}
+          />
+        </DataView>
+      )}
     </PageSection>
   );
 };
