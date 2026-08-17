@@ -194,8 +194,10 @@ function BlockCard({ block }: { block: InfrapadBlock }) {
           <Label color="purple" isCompact>
             {blockTypeLabel(block.type)}
           </Label>
-          <Label color={statusColor(block.status ?? "")} isCompact>
-            {block.status ?? "—"}
+          <Label color="orange" isCompact>
+            {block.type === "alerts_matcher"
+              ? "automation: Incident Detector"
+              : "AI agent: investigator"}
           </Label>
         </div>
       </CardHeader>
