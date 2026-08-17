@@ -1,3 +1,4 @@
+import { PluginLink } from "@fleetshift/common";
 import {
   Alert,
   Bullseye,
@@ -76,14 +77,25 @@ const InfrapadDocsPage = () => {
 
   const rows: DataViewTr[] = useMemo(
     () =>
-      docs.map((doc) => [
-        doc.title,
-        <Label key="status" color={statusColor(doc.status)} isCompact>
-          {doc.status}
-        </Label>,
-        doc.namespace || "—",
-        formatDate(doc.createdAt),
-      ]),
+      docs.map((doc) => {
+        // Extract doc ID from resource name "docs/{id}"
+        const docId = doc.name.replace(/^docs\//, "");
+        return [
+          <PluginLink
+            key="title"
+            scope="infrapad-plugin"
+            module="InfrapadDocsModule"
+            to={docId}
+          >
+            <strong>{doc.title}</strong>
+          </PluginLink>,
+          <Label key="status" color={statusColor(doc.status)} isCompact>
+            {doc.status}
+          </Label>,
+          doc.namespace || "—",
+          formatDate(doc.createdAt),
+        ];
+      }),
     [docs],
   );
 

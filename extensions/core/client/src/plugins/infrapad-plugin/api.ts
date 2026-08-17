@@ -45,6 +45,16 @@ export interface InfrapadDoc {
   blocks: InfrapadBlock[];
 }
 
+// ---- Get doc ----
+
+export interface GetDocResponse {
+  doc: InfrapadDoc;
+}
+
+export function getDoc(docId: string): Promise<GetDocResponse> {
+  return infrapadFetch(`/v1/docs/${encodeURIComponent(docId)}`);
+}
+
 // ---- List docs ----
 
 export interface ListDocsResponse {
