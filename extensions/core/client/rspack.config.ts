@@ -465,6 +465,31 @@ const VirtualizationPlugin = new FleetshiftPlugin({
   },
 });
 
+const InfrapadPlugin = new FleetshiftPlugin({
+  extensions: [
+    createModule({
+      id: "docs",
+      label: "Infrapad",
+      component: { $codeRef: "InfrapadDocsPage.default" },
+      icon: { $codeRef: "InfrapadIcon.default" },
+      description: "Browse and manage infrastructure documentation.",
+      keywords: ["infrapad", "docs", "documentation", "infrastructure"],
+    }),
+  ],
+  sharedModules,
+  entryScriptFilename: "plugins/infrapad/infrapad-plugin.[contenthash].js",
+  pluginManifestFilename: "plugins/infrapad/infrapad-plugin-manifest.json",
+  moduleFederationSettings: mfOverride,
+  pluginMetadata: {
+    name: "infrapad-plugin",
+    version: "0.0.1",
+    exposedModules: {
+      InfrapadDocsPage: p("./src/plugins/infrapad-plugin/InfrapadDocsPage.tsx"),
+      InfrapadIcon: p("./src/plugins/infrapad-plugin/InfrapadIcon.tsx"),
+    },
+  },
+});
+
 const AddonDemoPlugin = new FleetshiftPlugin({
   extensions: [
     // --- Cluster providers ---
@@ -779,6 +804,7 @@ const pluginConfigs = [
   { plugin: ConfigurationPlugin, key: "configuration" },
   { plugin: VirtualizationPlugin, key: "virtualization" },
   { plugin: AddonDemoPlugin, key: "addon-demo" },
+  { plugin: InfrapadPlugin, key: "infrapad" },
   { plugin: SettingsPlugin, key: "settings" },
 ] as const;
 
