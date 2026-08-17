@@ -179,11 +179,9 @@ function renderBlockContent(block: InfrapadBlock) {
 function BlockRevisionsPanel({
   docId,
   blockNumber,
-  currentRevision,
 }: {
   docId: string;
   blockNumber: number;
-  currentRevision: number;
 }) {
   const [revisions, setRevisions] = useState<InfrapadBlock[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -196,12 +194,13 @@ function BlockRevisionsPanel({
     listBlockHistory(docId, blockNumber)
       .then((resp) => {
         if (!cancelled) {
-          // API returns oldest-first; reverse so newest is on top.
-          // Exclude the current revision — we're already showing it.
-          const past = resp.blocks
-            .filter((b) => b.revisionNumber !== currentRevision)
-            .sort((a, b) => b.revisionNumber - a.revisionNumber);
-          setRevisions(past);
+          // If only one revision exists (the current one), treat as no history.
+          // Otherwise show all revisions (including current) in chronological order
+          // to prepare for future diff support between consecutive revisions.
+          const all = resp.blocks
+            .slice()
+            .sort((a, b) => a.revisionNumber - b.revisionNumber);
+          setRevisions(all.length <= 1 ? [] : all);
         }
       })
       .catch((err) => {
@@ -216,7 +215,7 @@ function BlockRevisionsPanel({
     return () => {
       cancelled = true;
     };
-  }, [docId, blockNumber, currentRevision]);
+  }, [docId, blockNumber]);
 
   if (loading) {
     return (
@@ -309,7 +308,6 @@ function BlockCard({ block, docId }: { block: InfrapadBlock; docId: string }) {
           <BlockRevisionsPanel
             docId={docId}
             blockNumber={block.blockNumber}
-            currentRevision={block.revisionNumber}
           />
         </CardBody>
       )}
