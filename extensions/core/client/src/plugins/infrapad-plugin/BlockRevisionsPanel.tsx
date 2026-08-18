@@ -4,16 +4,55 @@ import {
   Label,
   Spinner,
 } from "@patternfly/react-core";
+import jsYaml from "js-yaml";
 import { useEffect, useMemo, useState } from "react";
 
-import type { InfrapadBlock } from "./api";
+import type { InfrapadBlock, ListBlockHistoryResponse } from "./api";
 import { listBlockHistory } from "./api";
 import { computeLineDiff, formatUnifiedDiff } from "./diffHelpers";
 import type { UnifiedDiffLine } from "./diffHelpers";
-import { blockContentToText, formatDate, prepareRevisions } from "./revisionHelpers";
 
-// Re-export pure helpers so existing imports from this module keep working.
-export { blockContentToText, formatDate, prepareRevisions } from "./revisionHelpers";
+// ---- Pure helpers (used by this panel and re-exported for other pages) ----
+
+export function formatDate(iso?: string): string {
+  if (!iso) return "\u2014";
+  return new Date(iso).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/**
+ * Serialize a block's content to the textual format used in the infrapad
+ * markdown representation.  This is used in the revision history view as
+ * preparation for diff rendering.
+ */
+export function blockContentToText(block: InfrapadBlock): string {
+  if (block.type === "markdown") {
+    return (block.content.text as string) ?? "";
+  }
+  // Structured types: serialize content to YAML.
+  // flowLevel: 3 keeps leaf arrays (e.g. label values) inline [val]
+  // while expanding top-level structure for readability.
+  return jsYaml.dump(block.content, { flowLevel: 3, lineWidth: -1 }).trimEnd();
+}
+
+/**
+ * Sort block history responses into chronological order and filter out
+ * single-revision blocks (no history to display).
+ */
+export function prepareRevisions(resp: ListBlockHistoryResponse): InfrapadBlock[] {
+  // If only one revision exists (the current one), treat as no history.
+  // Otherwise show all revisions (including current) in chronological order
+  // to prepare for diff support between consecutive revisions.
+  const all = resp.blocks
+    .slice()
+    .sort((a, b) => a.revisionNumber - b.revisionNumber);
+  return all.length <= 1 ? [] : all;
+}
 
 // ---- Components ----
 
