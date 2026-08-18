@@ -173,6 +173,22 @@
     font-size: var(--pf-t--global--font--size--sm);
 }
 
+/* Textual / YAML revision content — monospace pre block */
+.infrapad-revision-text-content {
+    font-family: var(--pf-t--global--font--family--mono);
+    font-size: var(--pf-t--global--font--size--sm);
+    background-color: var(
+        --pf-t--global--background--color--secondary--default
+    );
+    padding: var(--pf-t--global--spacer--md);
+    border-radius: var(--pf-t--global--border--radius--small);
+    overflow-x: auto;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+}
+
 /* Generic JSON fallback */
 .infrapad-json-content {
     font-family: var(--pf-t--global--font--family--mono);

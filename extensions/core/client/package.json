@@ -24,6 +24,7 @@
     "@types/leaflet": "^1.9.21",
     "clsx": "^2.1.1",
     "dompurify": "^3.4.8",
+    "js-yaml": "^4.1.0",
     "immutable": "^5.1.5",
     "leaflet": "^1.9.4",
     "lodash": "^4.17.23",

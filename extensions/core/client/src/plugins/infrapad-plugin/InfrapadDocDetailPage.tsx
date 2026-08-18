@@ -29,20 +29,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import type { InfrapadBlock, InfrapadDoc } from "./api";
-import { getDoc, listBlockHistory } from "./api";
+import { getDoc } from "./api";
+import BlockRevisionsPanel, { formatDate } from "./BlockRevisionsPanel";
 
 // ---- Helpers ----
-
-function formatDate(iso?: string): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 function statusColor(
   status: string,
@@ -173,92 +163,6 @@ function renderBlockContent(block: InfrapadBlock) {
     default:
       return <GenericBlockContent content={block.content} />;
   }
-}
-
-/** Expandable revisions panel shown inside a block card. */
-function BlockRevisionsPanel({
-  docId,
-  blockNumber,
-}: {
-  docId: string;
-  blockNumber: number;
-}) {
-  const [revisions, setRevisions] = useState<InfrapadBlock[] | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-    listBlockHistory(docId, blockNumber)
-      .then((resp) => {
-        if (!cancelled) {
-          // If only one revision exists (the current one), treat as no history.
-          // Otherwise show all revisions (including current) in chronological order
-          // to prepare for future diff support between consecutive revisions.
-          const all = resp.blocks
-            .slice()
-            .sort((a, b) => a.revisionNumber - b.revisionNumber);
-          setRevisions(all.length <= 1 ? [] : all);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled)
-          setError(
-            err instanceof Error ? err.message : "Failed to load history",
-          );
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [docId, blockNumber]);
-
-  if (loading) {
-    return (
-      <div className="infrapad-revisions-loading">
-        <Spinner size="md" /> Loading revisions…
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <Alert variant="danger" title={error} isInline isPlain />
-    );
-  }
-
-  if (!revisions || revisions.length === 0) {
-    return (
-      <Content component="small" className="pf-v6-u-color-200">
-        No previous revisions.
-      </Content>
-    );
-  }
-
-  return (
-    <div className="infrapad-revisions-list">
-      {revisions.map((rev) => (
-        <div key={rev.revisionNumber} className="infrapad-revision-entry">
-          <div className="infrapad-revision-header">
-            <Label color="grey" isCompact>
-              rev {rev.revisionNumber}
-            </Label>
-            <span className="infrapad-block-meta">
-              {rev.createdAt && formatDate(rev.createdAt)}
-              {rev.authorId && <> · {rev.authorId}</>}
-            </span>
-          </div>
-          <div className="infrapad-revision-content">
-            {renderBlockContent(rev)}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 function BlockCard({ block, docId }: { block: InfrapadBlock; docId: string }) {
