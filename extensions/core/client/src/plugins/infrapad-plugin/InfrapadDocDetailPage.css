@@ -189,6 +189,47 @@
     line-height: 1.5;
 }
 
+/* Diff view for revision history */
+.infrapad-revision-diff-content {
+    font-family: var(--pf-t--global--font--family--mono);
+    font-size: var(--pf-t--global--font--size--sm);
+    background-color: var(
+        --pf-t--global--background--color--secondary--default
+    );
+    padding: var(--pf-t--global--spacer--md);
+    border-radius: var(--pf-t--global--border--radius--small);
+    overflow-x: auto;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+}
+
+.infrapad-diff-line {
+    display: block;
+}
+
+.infrapad-diff-line--added {
+    background-color: rgba(56, 142, 60, 0.15);
+    color: var(--pf-t--global--color--status--success--default);
+}
+
+.infrapad-diff-line--removed {
+    background-color: rgba(211, 47, 47, 0.12);
+    color: var(--pf-t--global--color--status--danger--default);
+    text-decoration: line-through;
+}
+
+.infrapad-diff-line--context {
+    color: var(--pf-t--global--text--color--subtle);
+}
+
+.infrapad-diff-line--hunk-header {
+    color: var(--pf-t--global--text--color--link--default);
+    font-weight: var(--pf-t--global--font--weight--bold);
+    margin-top: var(--pf-t--global--spacer--xs);
+}
+
 /* Generic JSON fallback */
 .infrapad-json-content {
     font-family: var(--pf-t--global--font--family--mono);

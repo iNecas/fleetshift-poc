@@ -4,10 +4,12 @@ import {
   Label,
   Spinner,
 } from "@patternfly/react-core";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { InfrapadBlock } from "./api";
 import { listBlockHistory } from "./api";
+import { computeLineDiff, formatUnifiedDiff } from "./diffHelpers";
+import type { UnifiedDiffLine } from "./diffHelpers";
 import { blockContentToText, formatDate, prepareRevisions } from "./revisionHelpers";
 
 // Re-export pure helpers so existing imports from this module keep working.
@@ -19,6 +21,47 @@ export { blockContentToText, formatDate, prepareRevisions } from "./revisionHelp
 function RevisionTextContent({ block }: { block: InfrapadBlock }) {
   const text = blockContentToText(block);
   return <pre className="infrapad-revision-text-content">{text}</pre>;
+}
+
+/** Render a unified diff between two revisions with color-coded lines. */
+function RevisionDiffContent({
+  previous,
+  current,
+}: {
+  previous: InfrapadBlock;
+  current: InfrapadBlock;
+}) {
+  const diffLines = useMemo(() => {
+    const oldText = blockContentToText(previous);
+    const newText = blockContentToText(current);
+    const diff = computeLineDiff(oldText, newText);
+    return formatUnifiedDiff(diff);
+  }, [previous, current]);
+
+  return (
+    <pre className="infrapad-revision-diff-content">
+      {diffLines.map((line, i) => (
+        <DiffLine key={i} line={line} />
+      ))}
+    </pre>
+  );
+}
+
+/** Single line within a unified diff view. */
+function DiffLine({ line }: { line: UnifiedDiffLine }) {
+  const prefix =
+    line.type === "added"
+      ? "+"
+      : line.type === "removed"
+        ? "-"
+        : line.type === "hunk-header"
+          ? ""
+          : " ";
+  return (
+    <span className={`infrapad-diff-line infrapad-diff-line--${line.type}`}>
+      {prefix}{line.text}
+    </span>
+  );
 }
 
 /** Expandable revisions panel shown inside a block card. */
@@ -81,7 +124,7 @@ export default function BlockRevisionsPanel({
 
   return (
     <div className="infrapad-revisions-list">
-      {revisions.map((rev) => (
+      {revisions.map((rev, i) => (
         <div key={rev.revisionNumber} className="infrapad-revision-entry">
           <div className="infrapad-revision-header">
             <Label color="grey" isCompact>
@@ -93,7 +136,14 @@ export default function BlockRevisionsPanel({
             </span>
           </div>
           <div className="infrapad-revision-content">
-            <RevisionTextContent block={rev} />
+            {i === 0 ? (
+              <RevisionTextContent block={rev} />
+            ) : (
+              <RevisionDiffContent
+                previous={revisions[i - 1]}
+                current={rev}
+              />
+            )}
           </div>
         </div>
       ))}
