@@ -230,6 +230,12 @@
     margin-top: var(--pf-t--global--spacer--xs);
 }
 
+/* Alerts timeline chart */
+.infrapad-alerts-chart-container {
+    margin-top: var(--pf-t--global--spacer--md);
+    min-height: 100px;
+}
+
 /* Generic JSON fallback */
 .infrapad-json-content {
     font-family: var(--pf-t--global--font--family--mono);

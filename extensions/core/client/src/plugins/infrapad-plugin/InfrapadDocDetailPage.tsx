@@ -28,9 +28,11 @@ import { marked } from "marked";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
+import AlertsTimelineChart from "./AlertsTimelineChart";
 import type { InfrapadBlock, InfrapadDoc } from "./api";
 import { getDoc } from "./api";
 import BlockRevisionsPanel, { formatDate } from "./BlockRevisionsPanel";
+import type { LabelMatcher } from "./prometheusApi";
 
 // ---- Helpers ----
 
@@ -77,7 +79,7 @@ function MarkdownBlockContent({ text }: { text: string }) {
   );
 }
 
-/** Render an alerts_matcher block as structured data. */
+/** Render an alerts_matcher block as structured data + live timeline chart. */
 function AlertsMatcherBlockContent({
   content,
 }: {
@@ -91,50 +93,64 @@ function AlertsMatcherBlockContent({
   const isOngoing = !until || until.startsWith("0001-01-01");
 
   return (
-    <DescriptionList isHorizontal isCompact>
-      {matchers && matchers.length > 0 && (
+    <>
+      <DescriptionList isHorizontal isCompact>
+        {matchers && matchers.length > 0 && (
+          <DescriptionListGroup>
+            <DescriptionListTerm>Matchers</DescriptionListTerm>
+            <DescriptionListDescription>
+              <div className="infrapad-alert-matchers">
+                {matchers.map((m, i) => {
+                  const parts = Object.entries(m)
+                    .map(
+                      ([k, v]) =>
+                        `${k}=${Array.isArray(v) ? v.join(",") : v}`,
+                    )
+                    .join(", ");
+                  return (
+                    <Label
+                      key={i}
+                      color="blue"
+                      isCompact
+                      className="pf-v6-u-mr-xs pf-v6-u-mb-xs"
+                    >
+                      {parts}
+                    </Label>
+                  );
+                })}
+              </div>
+            </DescriptionListDescription>
+          </DescriptionListGroup>
+        )}
         <DescriptionListGroup>
-          <DescriptionListTerm>Matchers</DescriptionListTerm>
+          <DescriptionListTerm>Since</DescriptionListTerm>
           <DescriptionListDescription>
-            <div className="infrapad-alert-matchers">
-              {matchers.map((m, i) => {
-                const parts = Object.entries(m)
-                  .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join(",") : v}`)
-                  .join(", ");
-                return (
-                  <Label
-                    key={i}
-                    color="blue"
-                    isCompact
-                    className="pf-v6-u-mr-xs pf-v6-u-mb-xs"
-                  >
-                    {parts}
-                  </Label>
-                );
-              })}
-            </div>
+            {since ? formatDate(since) : "—"}
           </DescriptionListDescription>
         </DescriptionListGroup>
+        <DescriptionListGroup>
+          <DescriptionListTerm>Until</DescriptionListTerm>
+          <DescriptionListDescription>
+            {isOngoing ? (
+              <Label color="orange" isCompact>
+                Ongoing
+              </Label>
+            ) : (
+              formatDate(until)
+            )}
+          </DescriptionListDescription>
+        </DescriptionListGroup>
+      </DescriptionList>
+
+      {/* Live alerts timeline chart from Prometheus */}
+      {matchers && matchers.length > 0 && since && (
+        <AlertsTimelineChart
+          matchers={matchers as LabelMatcher[]}
+          since={since}
+          until={isOngoing ? undefined : until}
+        />
       )}
-      <DescriptionListGroup>
-        <DescriptionListTerm>Since</DescriptionListTerm>
-        <DescriptionListDescription>
-          {since ? formatDate(since) : "—"}
-        </DescriptionListDescription>
-      </DescriptionListGroup>
-      <DescriptionListGroup>
-        <DescriptionListTerm>Until</DescriptionListTerm>
-        <DescriptionListDescription>
-          {isOngoing ? (
-            <Label color="orange" isCompact>
-              Ongoing
-            </Label>
-          ) : (
-            formatDate(until)
-          )}
-        </DescriptionListDescription>
-      </DescriptionListGroup>
-    </DescriptionList>
+    </>
   );
 }
 
