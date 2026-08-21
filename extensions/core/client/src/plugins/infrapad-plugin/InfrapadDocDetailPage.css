@@ -90,8 +90,21 @@
     margin-bottom: var(--pf-t--global--spacer--sm);
 }
 
+.infrapad-markdown-content ul {
+    list-style-type: disc;
+}
+
+.infrapad-markdown-content ul ul {
+    list-style-type: circle;
+}
+
+.infrapad-markdown-content ol {
+    list-style-type: decimal;
+}
+
 .infrapad-markdown-content li {
     margin-bottom: var(--pf-t--global--spacer--xs);
+    display: list-item;
 }
 
 .infrapad-markdown-content code {
