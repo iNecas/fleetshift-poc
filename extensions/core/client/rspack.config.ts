@@ -468,12 +468,12 @@ const VirtualizationPlugin = new FleetshiftPlugin({
 const InfrapadPlugin = new FleetshiftPlugin({
   extensions: [
     createModule({
-      id: "docs",
+      id: "documents",
       label: "Infrapad",
       component: { $codeRef: "InfrapadDocsModule.default" },
       icon: { $codeRef: "InfrapadIcon.default" },
       description: "Browse and manage infrastructure documentation.",
-      keywords: ["infrapad", "docs", "documentation", "infrastructure"],
+      keywords: ["infrapad", "documents", "documentation", "infrastructure"],
     }),
   ],
   sharedModules,

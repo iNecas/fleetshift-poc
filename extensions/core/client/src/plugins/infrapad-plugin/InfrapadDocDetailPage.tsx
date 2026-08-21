@@ -29,8 +29,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import AlertsTimelineChart from "./AlertsTimelineChart";
-import type { InfrapadBlock, InfrapadDoc } from "./api";
-import { getDoc } from "./api";
+import type { InfrapadBlock, InfrapadDocument } from "./api";
+import { getDocument } from "./api";
 import BlockRevisionsPanel, { formatDate } from "./BlockRevisionsPanel";
 import type { LabelMatcher } from "./prometheusApi";
 
@@ -239,17 +239,17 @@ function BlockCard({ block, docId }: { block: InfrapadBlock; docId: string }) {
 
 export default function InfrapadDocDetailPage() {
   const { docId } = useParams<{ docId: string }>();
-  const [doc, setDoc] = useState<InfrapadDoc | null>(null);
+  const [document, setDocument] = useState<InfrapadDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDoc = useCallback(async () => {
+  const fetchDocument = useCallback(async () => {
     if (!docId) return;
     setLoading(true);
     setError(null);
     try {
-      const resp = await getDoc(docId);
-      setDoc(resp.doc);
+      const resp = await getDocument(docId);
+      setDocument(resp.document);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch document");
     } finally {
@@ -258,8 +258,8 @@ export default function InfrapadDocDetailPage() {
   }, [docId]);
 
   useEffect(() => {
-    fetchDoc();
-  }, [fetchDoc]);
+    fetchDocument();
+  }, [fetchDocument]);
 
   if (loading) {
     return (
@@ -269,7 +269,7 @@ export default function InfrapadDocDetailPage() {
     );
   }
 
-  if (error || !doc) {
+  if (error || !document) {
     return (
       <PageSection>
         <EmptyState titleText={error ?? "Document not found"} headingLevel="h1">
@@ -286,7 +286,7 @@ export default function InfrapadDocDetailPage() {
     );
   }
 
-  const blocks = doc.blocks ?? [];
+  const blocks = document.blocks ?? [];
 
   return (
     <PageSection>
@@ -303,22 +303,22 @@ export default function InfrapadDocDetailPage() {
             </PluginLink>
           )}
         />
-        <BreadcrumbItem isActive>{doc.title}</BreadcrumbItem>
+        <BreadcrumbItem isActive>{document.title}</BreadcrumbItem>
       </Breadcrumb>
 
       <div className="infrapad-doc-header">
-        <Title headingLevel="h1">{doc.title}</Title>
+        <Title headingLevel="h1">{document.title}</Title>
         <div className="infrapad-doc-meta pf-v6-u-mt-sm">
-          <Label color={statusColor(doc.status)} isCompact>
-            {doc.status}
+          <Label color={statusColor(document.status)} isCompact>
+            {document.status}
           </Label>
-          {doc.namespace && (
+          {document.namespace && (
             <Label color="blue" isCompact>
-              {doc.namespace}
+              {document.namespace}
             </Label>
           )}
           <Content component="small">
-            Created {formatDate(doc.createdAt)}
+            Created {formatDate(document.createdAt)}
           </Content>
         </div>
       </div>
@@ -330,7 +330,7 @@ export default function InfrapadDocDetailPage() {
           isInline
           className="pf-v6-u-mb-md"
           actionClose={
-            <Button variant="plain" onClick={fetchDoc}>
+            <Button variant="plain" onClick={fetchDocument}>
               Retry
             </Button>
           }

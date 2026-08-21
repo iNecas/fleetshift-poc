@@ -25,7 +25,7 @@ import {
 import { DataViewToolbar } from "@patternfly/react-data-view/dist/dynamic/DataViewToolbar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { type InfrapadDoc, listDocs } from "./api";
+import { type InfrapadDocument, listDocuments } from "./api";
 
 const columns: DataViewTh[] = ["Title", "Status", "Namespace", "Created"];
 
@@ -52,16 +52,16 @@ function statusColor(
 }
 
 const InfrapadDocsPage = () => {
-  const [docs, setDocs] = useState<InfrapadDoc[]>([]);
+  const [documents, setDocuments] = useState<InfrapadDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDocs = useCallback(async () => {
+  const fetchDocuments = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const resp = await listDocs();
-      setDocs(resp.docs ?? []);
+      const resp = await listDocuments();
+      setDocuments(resp.documents ?? []);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to fetch documents",
@@ -72,14 +72,14 @@ const InfrapadDocsPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchDocs();
-  }, [fetchDocs]);
+    fetchDocuments();
+  }, [fetchDocuments]);
 
   const rows: DataViewTr[] = useMemo(
     () =>
-      docs.map((doc) => {
-        // Extract doc ID from resource name "docs/{id}"
-        const docId = doc.name.replace(/^docs\//, "");
+      documents.map((document) => {
+        // Extract document ID from resource name "documents/{id}"
+        const docId = document.name.replace(/^documents\//, "");
         return [
           <PluginLink
             key="title"
@@ -87,16 +87,16 @@ const InfrapadDocsPage = () => {
             module="InfrapadDocsModule"
             to={docId}
           >
-            <strong>{doc.title}</strong>
+            <strong>{document.title}</strong>
           </PluginLink>,
-          <Label key="status" color={statusColor(doc.status)} isCompact>
-            {doc.status}
+          <Label key="status" color={statusColor(document.status)} isCompact>
+            {document.status}
           </Label>,
-          doc.namespace || "—",
-          formatDate(doc.createdAt),
+          document.namespace || "—",
+          formatDate(document.createdAt),
         ];
       }),
-    [docs],
+    [documents],
   );
 
   if (loading) {
@@ -123,19 +123,19 @@ const InfrapadDocsPage = () => {
           isInline
           className="pf-v6-u-mb-md"
           actionClose={
-            <Button variant="plain" onClick={fetchDocs}>
+            <Button variant="plain" onClick={fetchDocuments}>
               Retry
             </Button>
           }
         />
       )}
 
-      {!error && docs.length === 0 ? (
+      {!error && documents.length === 0 ? (
         <EmptyState titleText="No documents" headingLevel="h2">
           <EmptyStateBody>
             No infrastructure documents found. Create one via the Infrapad CLI.
           </EmptyStateBody>
-          <Button variant="primary" onClick={fetchDocs}>
+          <Button variant="primary" onClick={fetchDocuments}>
             Refresh
           </Button>
         </EmptyState>
@@ -149,7 +149,7 @@ const InfrapadDocsPage = () => {
                 <Button
                   variant="plain"
                   aria-label="Refresh documents"
-                  onClick={fetchDocs}
+                  onClick={fetchDocuments}
                 >
                   <SyncAltIcon />
                 </Button>

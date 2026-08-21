@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/experimental-ct-react";
 import type { InfrapadBlock } from "../api";
 import BlockRevisionsPanel from "../BlockRevisionsPanel";
 
-const HISTORY_URL = "**/v1/docs/*/blocks/*/history*";
+const HISTORY_URL = "**/v1/documents/*/blocks/*/history*";
 
 function block(
   rev: number,
@@ -11,7 +11,7 @@ function block(
   extra?: Partial<InfrapadBlock>,
 ): InfrapadBlock {
   return {
-    name: "docs/d/blocks/1",
+    name: "documents/d/blocks/1",
     blockNumber: 1,
     revisionNumber: rev,
     type: "markdown",
@@ -87,7 +87,7 @@ test.describe("BlockRevisionsPanel", () => {
     await expect(entries).toHaveCount(3);
 
     // API path
-    expect(capturedUrl).toContain("/v1/docs/my-incident/blocks/3/history");
+    expect(capturedUrl).toContain("/v1/documents/my-incident/blocks/3/history");
 
     // Chronological order
     await expect(entries.nth(0)).toContainText("rev 1");

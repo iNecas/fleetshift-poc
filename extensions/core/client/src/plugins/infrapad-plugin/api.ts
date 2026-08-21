@@ -36,8 +36,8 @@ export interface InfrapadBlock {
   content: Record<string, unknown>;
 }
 
-export interface InfrapadDoc {
-  name: string; // "docs/{id}"
+export interface InfrapadDocument {
+  name: string; // "documents/{id}"
   status: string; // "active" | "archived"
   title: string;
   namespace?: string;
@@ -45,24 +45,24 @@ export interface InfrapadDoc {
   blocks: InfrapadBlock[];
 }
 
-// ---- Get doc ----
+// ---- Get document ----
 
-export interface GetDocResponse {
-  doc: InfrapadDoc;
+export interface GetDocumentResponse {
+  document: InfrapadDocument;
 }
 
-export function getDoc(docId: string): Promise<GetDocResponse> {
-  return infrapadFetch(`/v1/docs/${encodeURIComponent(docId)}`);
+export function getDocument(docId: string): Promise<GetDocumentResponse> {
+  return infrapadFetch(`/v1/documents/${encodeURIComponent(docId)}`);
 }
 
-// ---- List docs ----
+// ---- List documents ----
 
-export interface ListDocsResponse {
-  docs: InfrapadDoc[];
+export interface ListDocumentsResponse {
+  documents: InfrapadDocument[];
 }
 
-export function listDocs(): Promise<ListDocsResponse> {
-  return infrapadFetch("/v1/docs");
+export function listDocuments(): Promise<ListDocumentsResponse> {
+  return infrapadFetch("/v1/documents");
 }
 
 // ---- Block history ----
@@ -76,6 +76,6 @@ export function listBlockHistory(
   blockNumber: number,
 ): Promise<ListBlockHistoryResponse> {
   return infrapadFetch(
-    `/v1/docs/${encodeURIComponent(docId)}/blocks/${blockNumber}/history`,
+    `/v1/documents/${encodeURIComponent(docId)}/blocks/${blockNumber}/history`,
   );
 }
