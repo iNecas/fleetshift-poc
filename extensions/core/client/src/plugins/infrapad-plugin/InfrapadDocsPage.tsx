@@ -113,7 +113,7 @@ const InfrapadDocsPage = () => {
         Infrapad
       </Title>
       <Content component="p" className="pf-v6-u-mb-lg">
-        Infrastructure documentation managed by Infrapad.
+        Notes about activities in the infrastructure managed by Infrapad.
       </Content>
 
       {error && (
@@ -133,7 +133,7 @@ const InfrapadDocsPage = () => {
       {!error && documents.length === 0 ? (
         <EmptyState titleText="No documents" headingLevel="h2">
           <EmptyStateBody>
-            No infrastructure documents found. Create one via the Infrapad CLI.
+            No documents found. Create one via the Infrapad CLI.
           </EmptyStateBody>
           <Button variant="primary" onClick={fetchDocuments}>
             Refresh

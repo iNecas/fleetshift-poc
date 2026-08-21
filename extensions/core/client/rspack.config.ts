@@ -472,7 +472,8 @@ const InfrapadPlugin = new FleetshiftPlugin({
       label: "Infrapad",
       component: { $codeRef: "InfrapadDocsModule.default" },
       icon: { $codeRef: "InfrapadIcon.default" },
-      description: "Browse and manage infrastructure documentation.",
+      description:
+        "Browse and manage notes about activities in the infrastructure.",
       keywords: ["infrapad", "documents", "documentation", "infrastructure"],
     }),
   ],
